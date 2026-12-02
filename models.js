@@ -105,9 +105,10 @@ function modelFor(it,B,Cy,Tp){
     return;
   }
   if(k==='king'||k==='queen'||k==='double'||k==='ksingle'||k==='overcab'){
-    box(-hw,hw,-hd,hd,0,h,hx(c,0.97));
-    box(-hw+4,hw-4,-hd+4,hd-4,h,h+8,hx(c,1.04));
-    box(-hw+w*0.42,hw-6,-hd+6,hd-6,h+8,h+50,hx('#818cf8',1.0));
+    /* forest-green sheets on the mattress, darker forest-green doona */
+    box(-hw,hw,-hd,hd,0,h,'#3a6845');
+    box(-hw+4,hw-4,-hd+4,hd-4,h,h+8,'#44774f');
+    box(-hw+w*0.42,hw-6,-hd+6,hd-6,h+8,h+50,'#2b4d31');
     var np=d>1300?2:1,pw=Math.min(700,(d-100-(np-1)*60)/np);
     for(i=0;i<np;i++)box(-hw+40,-hw+380,-hd+50+i*(pw+60),-hd+50+i*(pw+60)+pw,h+8,h+120,'#ffffff',{r:1});
   }else if(k==='shower80'||k==='shower90'){
