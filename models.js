@@ -146,9 +146,11 @@ function modelFor(it,B,Cy,Tp){
     /* bench with a black 12 V fridge built into the right-hand end */
     var fw=Math.min(560,w*0.5),bw=w-fw,nb=Math.max(1,Math.round(bw/450));
     box(-hw+25,hw-25,-hd+25,hd-25,0,100,'#4b5563');
-    box(-hw,hw,-hd,hd-18,100,h-40,WOOD);
+    /* cabinet only behind the cupboard part, so no faces overlap the fridge (stops flicker) */
+    box(-hw,-hw+bw,-hd,hd-18,100,h-40,WOOD);
     for(i=0;i<nb;i++){var bx0=-hw+6+i*(bw-12)/nb,bx1=-hw+6+(i+1)*(bw-12)/nb-6;front(bx0,bx1,110,h-48,'#d9b77c',18);box((bx0+bx1)/2-6,(bx0+bx1)/2+6,hd+18,hd+30,h-130,h-80,'#64748b');}
-    box(hw-fw+2,hw-6,hd-18,hd+18,104,h-44,'#111827');
+    box(hw-18,hw,-hd,hd+18,100,h-40,WOOD);
+    box(-hw+bw,hw-18,-hd,hd+18,100,h-40,'#111827');
     box(hw-fw+14,hw-18,hd+18,hd+20,h*0.62,h*0.62+4,'#1f2937');
     box(hw-fw+30,hw-fw+46,hd+18,hd+44,h-360,h-120,'#9ca3af');
     box(hw-fw+24,hw-24,hd+18,hd+21,116,170,'#374151');
