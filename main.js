@@ -28,6 +28,7 @@ function clean(o){
   const LAY=['floor','wall','high','roof','under','over'];
   const num=(v,d)=>isFinite(+v)&&v!==null&&v!==''?+v:d;
   return {
+    wb:Math.max(2000,Math.min(5500,num(o.wb,3400))),rw:o.rw==='single'?'single':'dual',
     L:Math.max(1500,Math.min(8000,num(o.L,4200))),W:Math.max(1200,Math.min(2500,num(o.W,2100))),H:Math.max(1500,Math.min(2600,num(o.H,1900))),
     items:(Array.isArray(o.items)?o.items:[]).filter(i=>i&&isFinite(i.x)&&isFinite(i.y)&&i.w>0&&i.d>0).slice(0,500).map(i=>({
       k:String(i.k||'custom').slice(0,20),w:Math.min(20000,+i.w),d:Math.min(20000,+i.d),h:i.h>0?Math.min(5000,+i.h):undefined,
@@ -189,13 +190,20 @@ function buildCamper(){
   boxAt(null,-CAB+420,-300,cy0+54,cy0+60,900,CABH-90,'#1e293b',1);boxAt(null,-CAB+420,-300,cy1-60,cy1-54,900,CABH-90,'#1e293b',1);
   boxAt(null,-CAB+244,-CAB+250,cy0+150,cy1-150,900,CABH-90,'#1e293b',1);
   [W/2-375,W/2+375].forEach(y=>boxAt(null,-CAB,L,y-40,y+40,-260,-120,'#2f3438',1));
-  const wz=-FLOOR+420;
-  [[-CAB/2,0],[L*0.62,0]].forEach(w=>[150,W-150].forEach(y=>{
-    tmpM.compose(tmpP.set(w[0],wz,y),tmpQ.setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2),tmpS.set(420,260,420));
+  /* same wheel layout as the planner: front axle under the cab, rear one wheelbase behind, single or dual rear */
+  const TW=215,TR=360,wz=-FLOOR+TR,fx=-CAB/2,rx=fx+(S.wb||3400),wheels=[];
+  [-1,1].forEach(s=>{
+    wheels.push([fx,W/2+s*832]);
+    if(S.rw==='single')wheels.push([rx,W/2+s*780]);
+    else{wheels.push([rx,W/2+s*(780-TW/2-8)]);wheels.push([rx,W/2+s*(780+TW/2+8)]);}
+  });
+  [fx,rx].forEach(ax=>boxAt(null,ax-40,ax+40,W/2-820,W/2+820,wz-40,wz+40,'#374151',1));
+  wheels.forEach(w=>{
+    tmpM.compose(tmpP.set(w[0],wz,w[1]),tmpQ.setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2),tmpS.set(TR,TW,TR));
     put(cylGeo.clone().applyMatrix4(tmpM),'#1f2326',1);
-    tmpM.compose(tmpP.set(w[0],wz,y<W/2?y-132:y+132),tmpQ,tmpS.set(220,6,220));
+    tmpM.compose(tmpP.set(w[0],wz,w[1]),tmpQ,tmpS.set(170,TW+10,170));
     put(cylGeo.clone().applyMatrix4(tmpM),'#9ca3af',1);
-  }));
+  });
   /* items */
   S.items.forEach(it=>{try{buildItem(it);}catch(e){console.warn('item',it.k,e);}});
   buckets.forEach((geos,material)=>{
@@ -278,7 +286,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
   let data=null;
   try{data=await decode();}catch(e){msg.textContent='This link is damaged. Make a new one with the VR button in the planner.';}
   if(data){
-    const c=clean(data);S.L=c.L;S.W=c.W;S.H=c.H;S.items=c.items;
+    const c=clean(data);S.L=c.L;S.W=c.W;S.H=c.H;S.wb=c.wb;S.rw=c.rw;S.items=c.items;
     msg.textContent='Layout loaded: '+(S.L/1000).toFixed(1)+' × '+(S.W/1000).toFixed(1)+' m body, '+S.items.length+' items.';
   }else if(!msg.textContent.startsWith('This link')){
     msg.textContent='No layout in this link, so the body is empty. In the planner, press 🥽 View in VR to make a link with your layout.';
