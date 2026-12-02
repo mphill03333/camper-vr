@@ -15,7 +15,7 @@ const Y=new THREE.Vector3(0,1,0);
 /* quality: High for Quest Link / PC, Light for the Quest browser alone */
 const QKEY='camperVRquality';
 const Q=localStorage.getItem(QKEY)||(/OculusBrowser/i.test(navigator.userAgent)?'light':'high');
-const HIGH=Q==='high';
+const HIGH=Q==='high',SAFE=Q==='safe';
 
 /* ---------- read the layout from the link ---------- */
 async function decode(){
@@ -49,12 +49,12 @@ function clean(o){
 }
 
 /* ---------- renderer, scene, camera ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({antialias:!SAFE,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(HIGH?2:1.25,window.devicePixelRatio));
 renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=0.6;
-renderer.shadowMap.enabled=true;
+renderer.shadowMap.enabled=!SAFE;
 renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.xr.enabled=true;
 renderer.xr.setReferenceSpaceType('local-floor');
@@ -316,7 +316,7 @@ function buildOutdoors(){
   fireLight=new THREE.PointLight('#ff8a3d',0,14,2);fireLight.position.set(FX,0.55,FZ);fireLight.userData.I=9;scene.add(fireLight);
 
   /* trees: gum trees (pale trunk, clumpy canopy) and pines, in patches */
-  const N=HIGH?220:90,gum=[],pine=[];
+  const N=SAFE?30:HIGH?220:90,gum=[],pine=[];
   for(let t=0;t<N*6&&gum.length+pine.length<N;t++){
     const a=r()*Math.PI*2,d=15+Math.pow(r(),0.8)*330,x=CX+Math.cos(a)*d,z=CZ+Math.sin(a)*d;
     if(fbm(x*0.015,z*0.015)<0.48&&r()>0.18)continue;
@@ -445,7 +445,7 @@ function buildCamper(){
   S.items.forEach(it=>{try{buildItem(it);}catch(e){console.warn('item',it.k,e);}});
   flush();
   /* the camper's own lights really light the room: downlights for ceiling fittings, point lights for lamps */
-  const list=S.items.filter(i=>LIGHTW[i.k]).sort((a,b)=>LIGHTW[b.k]-LIGHTW[a.k]).slice(0,HIGH?6:3);
+  const list=S.items.filter(i=>LIGHTW[i.k]).sort((a,b)=>LIGHTW[b.k]-LIGHTW[a.k]).slice(0,SAFE?0:HIGH?6:3);
   let total=0;
   list.forEach(it=>{
     const h=itemH(it),z=itemZ(it,h),wx=it.x/1000,wz2=it.y/1000,I=Math.min(16,3+LIGHTW[it.k]*1.2);let l;
@@ -475,11 +475,11 @@ function applyMode(){
   allMats.forEach(m=>{m.envMapIntensity=night?0.03:0.85;if(m.userData.glow)m.emissiveIntensity=lightsOn?(night?4:2):0.05;});
   roomLights.forEach(l=>{l.intensity=lightsOn?l.userData.I:0;});
   if(fireLight){fireLight.intensity=night?fireLight.userData.I:0;emberMat.emissiveIntensity=night?3:0.2;}
-  if(hud)hud.textContent=(night?'Night':'Day')+' · lights '+(lightsOn?'on':'off')+' · quality '+(HIGH?'High':'Light');
+  if(hud)hud.textContent=(night?'Night':'Day')+' · lights '+(lightsOn?'on':'off')+' · quality '+(HIGH?'High':SAFE?'Safe':'Light');
 }
 function toggleNight(){night=!night;applyMode();}
 function toggleLights(){lightsOn=!lightsOn;applyMode();}
-function toggleQuality(){localStorage.setItem(QKEY,HIGH?'light':'high');location.reload();}
+function toggleQuality(){localStorage.setItem(QKEY,HIGH?'light':SAFE?'high':'safe');location.reload();}
 const btn=(id,f)=>{const b=document.getElementById(id);if(b)b.addEventListener('click',f);};
 btn('bNight',toggleNight);btn('bLights',toggleLights);btn('bQuality',toggleQuality);
 addEventListener('keydown',e=>{if(e.key==='n'||e.key==='N')toggleNight();if(e.key==='l'||e.key==='L')toggleLights();});
@@ -599,7 +599,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
     msg.textContent='No layout in this link, so the body is empty. In the planner, press 🥽 View in VR to make a link with your layout.';
   }
   CX=S.L/2000;CZ=S.W/2000;
-  try{buildEnv();}catch(e){console.warn('env',e);}
+  if(!SAFE)try{buildEnv();}catch(e){console.warn('env',e);}
   buildOutdoors();buildCamper();applyMode();deskView();
   msg.textContent+=' Preparing graphics…';
   try{await renderer.compileAsync(scene,camera);}catch(e){console.warn('compile',e);}
