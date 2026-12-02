@@ -30,6 +30,22 @@ function hx(hex,f){
   return '#'+cl(n>>16&255)+cl(n>>8&255)+cl(n&255);
 }
 var WOOD='#c9a36a',WOOD2='#a8845c',WHITE='#f1f5f4',STEEL='#cfd6dc',DARK='#334155';
+/* universal timber colour: every timber shade below is re-tinted to S.timber, keeping its lightness relative to WOOD */
+var TIMBER={'#c9a36a':1,'#a8845c':1,'#d9b77c':1,'#d8c9a8':1,'#efe6d2':1,'#e3d8bd':1,'#d9a066':1,'#6b4f2a':1,'#8b6b3d':1,'#a47e48':1,'#b58b52':1,'#e8dec8':1,'#f3ead6':1,'#e9e4d8':1};
+function rgbOf(h){
+  var m=/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(h||'');if(!m)return [204,204,204];
+  var s=m[1];if(s.length===3)s=s.split('').map(function(c){return c+c;}).join('');
+  var n=parseInt(s,16);return [n>>16&255,n>>8&255,n&255];
+}
+function timberize(hex){
+  var t=S.timber;if(!t||!hex)return hex;
+  var key=String(hex).toLowerCase();if(!TIMBER[key]||t.toLowerCase()==='#c9a36a')return hex;
+  var lu=function(c){return 0.3*c[0]+0.59*c[1]+0.11*c[2];},f=lu(rgbOf(key))/lu(rgbOf('#c9a36a'));
+  return '#'+rgbOf(t).map(function(v){
+    var o=f<=1?v*f:v+(255-v)*Math.min(1,(f-1)*1.1);
+    return ('0'+Math.round(Math.max(0,Math.min(255,o))).toString(16)).slice(-2);
+  }).join('');
+}
 /* Builds the 3D faces of one item. B=box, Cy=vertical cylinder (ellipse), all in item-local mm. */
 function modelFor(it,B,Cy,Tp){
   var w=it.w,d=it.d,hw=w/2,hd=d/2,h=itemH(it),k=it.k,c=it.c,i,n;

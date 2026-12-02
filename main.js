@@ -29,6 +29,7 @@ function clean(o){
   const num=(v,d)=>isFinite(+v)&&v!==null&&v!==''?+v:d;
   return {
     wb:Math.max(2000,Math.min(5500,num(o.wb,3400))),rw:o.rw==='single'?'single':'dual',
+    timber:/^#[0-9a-f]{6}$/i.test(o.timber||'')?o.timber:'#c9a36a',
     L:Math.max(1500,Math.min(8000,num(o.L,4200))),W:Math.max(1200,Math.min(2500,num(o.W,2100))),H:Math.max(1500,Math.min(2600,num(o.H,1900))),
     items:(Array.isArray(o.items)?o.items:[]).filter(i=>i&&isFinite(i.x)&&isFinite(i.y)&&i.w>0&&i.d>0).slice(0,500).map(i=>({
       k:String(i.k||'custom').slice(0,20),w:Math.min(20000,+i.w),d:Math.min(20000,+i.d),h:i.h>0?Math.min(5000,+i.h):undefined,
@@ -65,7 +66,7 @@ function mat(col,op){
   const key=col+'|'+op;
   if(!mats.has(key)){
     const o=GLASS.test(col)?Math.min(op,0.35):op;
-    const p={color:col,transparent:o<1,opacity:o,depthWrite:o>=1};
+    const p={color:timberize(col),transparent:o<1,opacity:o,depthWrite:o>=1};
     if(GLOW.test(col)){p.emissive=col;p.emissiveIntensity=0.8;}
     mats.set(key,new THREE.MeshLambertMaterial(p));
   }
@@ -286,7 +287,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
   let data=null;
   try{data=await decode();}catch(e){msg.textContent='This link is damaged. Make a new one with the VR button in the planner.';}
   if(data){
-    const c=clean(data);S.L=c.L;S.W=c.W;S.H=c.H;S.wb=c.wb;S.rw=c.rw;S.items=c.items;
+    const c=clean(data);S.L=c.L;S.W=c.W;S.H=c.H;S.wb=c.wb;S.rw=c.rw;S.timber=c.timber;S.items=c.items;
     msg.textContent='Layout loaded: '+(S.L/1000).toFixed(1)+' × '+(S.W/1000).toFixed(1)+' m body, '+S.items.length+' items.';
   }else if(!msg.textContent.startsWith('This link')){
     msg.textContent='No layout in this link, so the body is empty. In the planner, press 🥽 View in VR to make a link with your layout.';
