@@ -231,6 +231,7 @@ function modelFor(it,B,Cy,Tp){
   }else if(k==='boards'){
     box(-hw,hw,-hd,hd,0,h,'#f59e0b');for(i=1;i<8;i++)box(-hw+i*w/8-8,-hw+i*w/8+8,-hd,hd,h,h+2,'#1f2937',{only:'top'});
   }else if(k==='wall'){
+    c=S.wallc||c;
     var cuts=[],a0=-it.rot*Math.PI/180,ca=Math.cos(a0),sa=Math.sin(a0);
     S.items.forEach(function(o){
       if(!isDoor(o)||(o.k==='doorb')||!vis(o))return;

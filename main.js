@@ -30,6 +30,7 @@ function clean(o){
   return {
     wb:Math.max(2000,Math.min(5500,num(o.wb,3400))),rw:o.rw==='single'?'single':'dual',
     timber:/^#[0-9a-f]{6}$/i.test(o.timber||'')?o.timber:'#c9a36a',
+    wallc:/^#[0-9a-f]{6}$/i.test(o.wallc||'')?o.wallc:'#efece4',
     L:Math.max(1500,Math.min(8000,num(o.L,4200))),W:Math.max(1200,Math.min(2500,num(o.W,2100))),H:Math.max(1500,Math.min(2600,num(o.H,1900))),
     items:(Array.isArray(o.items)?o.items:[]).filter(i=>i&&isFinite(i.x)&&isFinite(i.y)&&i.w>0&&i.d>0).slice(0,500).map(i=>({
       k:String(i.k||'custom').slice(0,20),w:Math.min(20000,+i.w),d:Math.min(20000,+i.d),h:i.h>0?Math.min(5000,+i.h):undefined,
@@ -173,12 +174,19 @@ function buildCamper(){
   boxAt(null,-T,L+T,-T,W+T,-120,0,'#8d8f91',1);
   for(let y=0,i=0;y<W;y+=300,i++)boxAt(null,0,L,y,Math.min(W,y+300),0,2,i%2?'#c9b48b':'#d4c19a',1);
   /* walls */
-  const WALL='#f2efe7';
-  let m=wallMesh(-T,L+T,H,openingsFor('left'),WALL);m.position.z=-T;shell.add(m);
-  m=wallMesh(-T,L+T,H,openingsFor('right'),WALL);m.position.z=W;shell.add(m);
+  /* body walls: inner skin in the chosen wall colour, outer skin stays white */
+  const IN=S.wallc||'#efece4',OUT='#f2efe7',SK=12;
+  const both=(u0,u1,hgt,side,place)=>{
+    const inner=wallMesh(u0,u1,hgt,openingsFor(side),IN),outer=wallMesh(u0,u1,hgt,openingsFor(side),OUT);
+    inner.scale.z=SK/T;outer.scale.z=(T-SK)/T;place(inner,outer);shell.add(inner,outer);
+  };
+  /* left wall: inner at z -SK..0, outer -T..-SK.  right: inner W..W+SK, outer W+SK..W+T */
+  both(-T,L+T,H,'left',(i,o)=>{i.position.z=-SK;o.position.z=-T;});
+  both(-T,L+T,H,'right',(i,o)=>{i.position.z=W;o.position.z=W+SK;});
   const fh=hasOver?CABH:H;
-  m=wallMesh(0,W,fh,openingsFor('front'),WALL);m.rotation.y=-Math.PI/2;shell.add(m);
-  m=wallMesh(0,W,H,openingsFor('rear'),WALL);m.rotation.y=-Math.PI/2;m.position.x=L+T;shell.add(m);
+  /* end walls are turned so their depth runs toward -x */
+  both(0,W,fh,'front',(i,o)=>{i.rotation.y=o.rotation.y=-Math.PI/2;o.position.x=-SK;});
+  both(0,W,H,'rear',(i,o)=>{i.rotation.y=o.rotation.y=-Math.PI/2;i.position.x=L+SK;o.position.x=L+T;});
   const roof=new THREE.Mesh(boxGeo,mat('#e9e6de',1));roof.scale.set(L+2*T,T,W+2*T);roof.position.set(L/2,H+T/2,W/2);shell.add(roof);
   if(hasOver){
     const px=-1150,sb=(x0,x1,y0,y1,z0,z1)=>{const b=new THREE.Mesh(boxGeo,mat('#e9e6de',1));b.scale.set(x1-x0,z1-z0,y1-y0);b.position.set((x0+x1)/2,(z0+z1)/2,(y0+y1)/2);shell.add(b);};
@@ -287,7 +295,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
   let data=null;
   try{data=await decode();}catch(e){msg.textContent='This link is damaged. Make a new one with the VR button in the planner.';}
   if(data){
-    const c=clean(data);S.L=c.L;S.W=c.W;S.H=c.H;S.wb=c.wb;S.rw=c.rw;S.timber=c.timber;S.items=c.items;
+    const c=clean(data);S.L=c.L;S.W=c.W;S.H=c.H;S.wb=c.wb;S.rw=c.rw;S.timber=c.timber;S.wallc=c.wallc;S.items=c.items;
     msg.textContent='Layout loaded: '+(S.L/1000).toFixed(1)+' × '+(S.W/1000).toFixed(1)+' m body, '+S.items.length+' items.';
   }else if(!msg.textContent.startsWith('This link')){
     msg.textContent='No layout in this link, so the body is empty. In the planner, press 🥽 View in VR to make a link with your layout.';
