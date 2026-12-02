@@ -34,7 +34,7 @@ function clean(o){
       x:+i.x,y:+i.y,rot:num(i.rot,0),l:LAY.includes(i.l)?i.l:'floor',
       c:/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(i.c||'')?i.c:'#e5e7eb',
       shape:['rect','circle','door'].includes(i.shape)?i.shape:'rect',
-      nc:!!i.nc,ext:!!i.ext,z:isFinite(i.z)&&i.z!==null?+i.z:undefined,open:!!i.open
+      nc:!!i.nc,ext:!!i.ext,z:isFinite(i.z)&&i.z!==null?+i.z:undefined,open:!!i.open,mir:!!i.mir
     }))
   };
 }
@@ -70,7 +70,10 @@ function mat(col,op){
   }
   return mats.get(key);
 }
-function put(geo,col,op){const m=mat(col,op);if(!buckets.has(m))buckets.set(m,[]);buckets.get(m).push(geo);}
+function put(geo,col,op){
+  /* a mirrored item turns its triangles inside out: swap the winding back */
+  if(tmpM.determinant()<0&&geo.index){const a=geo.index.array;for(let i=0;i<a.length;i+=3){const t=a[i+1];a[i+1]=a[i+2];a[i+2]=t;}}
+  const m=mat(col,op);if(!buckets.has(m))buckets.set(m,[]);buckets.get(m).push(geo);}
 const boxGeo=new THREE.BoxGeometry(1,1,1),cylGeo=new THREE.CylinderGeometry(1,1,1,18);
 const tmpM=new THREE.Matrix4(),tmpQ=new THREE.Quaternion(),tmpP=new THREE.Vector3(),tmpS=new THREE.Vector3();
 /* planner coordinates (mm): x = along body from cab wall, y = across, z = up.  three: X=x, Y=z, Z=y */
@@ -88,7 +91,7 @@ function cylAt(base,cx,cy,rx,ry,z0,z1,col,op){
 /* ---------- one planner item, drawn with the planner's own model code ---------- */
 function buildItem(it){
   const h=itemH(it),zb=itemZ(it,h);
-  const base=new THREE.Matrix4().compose(new THREE.Vector3(it.x,zb,it.y),new THREE.Quaternion().setFromAxisAngle(Y,-it.rot*Math.PI/180),new THREE.Vector3(1,1,1));
+  const base=new THREE.Matrix4().compose(new THREE.Vector3(it.x,zb,it.y),new THREE.Quaternion().setFromAxisAngle(Y,-it.rot*Math.PI/180),new THREE.Vector3(it.mir?-1:1,1,1));
   const op=(it.k==='door'||it.k==='walk')?0.38:1;
   const B=(x0,x1,y0,y1,z0,z1,col)=>boxAt(base,x0,x1,y0,y1,z0,z1,col,op);
   const Cy=(cx,cy,rx,ry,z0,z1,col)=>cylAt(base,cx,cy,rx,ry,z0,z1,col,op);
