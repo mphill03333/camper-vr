@@ -11,6 +11,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#a9cdea;font:15px/1.4 
 #info p{margin:4px 0;font-size:13px}
 #info b{color:#0f766e}
 #msg{font-weight:600}
+#btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#btns button{font:600 13px system-ui,sans-serif;border:0;border-radius:8px;padding:6px 10px;background:#0f766e;color:#fff;cursor:pointer}
+#modes{font-size:12px;color:#555}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -21,8 +24,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#a9cdea;font:15px/1.4 
   <h1>Camper VR viewer</h1>
   <p id="msg">Loading…</p>
   <p><b>Quest 2:</b> press <b>Enter VR</b> at the bottom of the page.</p>
-  <p><b>Left stick</b> walk · <b>Right stick</b> turn · <b>A</b> jump inside / outside · <b>B</b> walls and roof on / off</p>
-  <p>On a computer: drag to look around, scroll to zoom.</p>
+  <p><b>Trigger</b> hold, aim, let go = teleport · <b>Left stick</b> walk (hold grip = faster) · <b>Right stick</b> turn</p>
+  <p><b>A</b> inside / outside · <b>B</b> walls and roof · <b>X</b> day / night · <b>Y</b> camper lights</p>
+  <p>On a computer: drag to look, scroll to zoom, <b>N</b> night, <b>L</b> lights.</p>
+  <div id="btns"><button id="bNight">Day / night</button><button id="bLights">Lights on / off</button><button id="bQuality">Switch quality</button></div>
+  <p id="modes"></p>
 </div>
 <script>
 /* globals that the shared planner code (models.js) expects */
