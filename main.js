@@ -55,11 +55,11 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=0.6;
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=HIGH?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
+renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.xr.enabled=true;
 renderer.xr.setReferenceSpaceType('local-floor');
-renderer.xr.setFramebufferScaleFactor(HIGH?1.3:1);
-renderer.xr.setFoveation(HIGH?0:1);
+renderer.xr.setFramebufferScaleFactor(1);
+renderer.xr.setFoveation(HIGH?0.5:1);
 document.body.appendChild(renderer.domElement);
 document.body.appendChild(VRButton.createButton(renderer));
 const ANISO=renderer.capabilities.getMaxAnisotropy();
@@ -70,7 +70,7 @@ const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.03,2000);
 const rig=new THREE.Group();rig.add(camera);scene.add(rig);
 const hemi=new THREE.HemisphereLight('#dbe9ff','#5b6b3a',0.35);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#fff1d6',3.2);
-sun.castShadow=true;sun.shadow.mapSize.set(HIGH?4096:1024,HIGH?4096:1024);
+sun.castShadow=true;sun.shadow.mapSize.set(HIGH?2048:1024,HIGH?2048:1024);
 {const c=sun.shadow.camera;c.left=-16;c.right=16;c.top=16;c.bottom=-16;c.near=1;c.far=140;}
 sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.02;
 scene.add(sun,sun.target);
@@ -316,7 +316,7 @@ function buildOutdoors(){
   fireLight=new THREE.PointLight('#ff8a3d',0,14,2);fireLight.position.set(FX,0.55,FZ);fireLight.userData.I=9;scene.add(fireLight);
 
   /* trees: gum trees (pale trunk, clumpy canopy) and pines, in patches */
-  const N=HIGH?340:110,gum=[],pine=[];
+  const N=HIGH?220:90,gum=[],pine=[];
   for(let t=0;t<N*6&&gum.length+pine.length<N;t++){
     const a=r()*Math.PI*2,d=15+Math.pow(r(),0.8)*330,x=CX+Math.cos(a)*d,z=CZ+Math.sin(a)*d;
     if(fbm(x*0.015,z*0.015)<0.48&&r()>0.18)continue;
@@ -366,7 +366,7 @@ function buildOutdoors(){
       blades.push(-w*cz,0,w*cx, w*cz,0,-w*cx, cx*lean,h,cz*lean);}
     const tuft=new THREE.BufferGeometry();tuft.setAttribute('position',new THREE.Float32BufferAttribute(blades,3));tuft.computeVertexNormals();
     const tm=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.9,side:THREE.DoubleSide});allMats.push(tm);
-    const GN=12000,gi=new THREE.InstancedMesh(tuft,tm,GN);
+    const GN=6000,gi=new THREE.InstancedMesh(tuft,tm,GN);
     for(let i=0;i<GN;i++){
       let x,z;do{const a=r()*Math.PI*2,d=3+Math.pow(r(),1.3)*60;x=CX+Math.cos(a)*d;z=CZ+Math.sin(a)*d;}while(near(x,z,1.3)||(Math.hypot((x-CX)/1.5,z-CZ)<7&&r()<0.85));
       const s=0.6+r()*1.1;q.setFromAxisAngle(Y,r()*6.3);m.compose(tmpP.set(x,hgt(x,z),z),q,tmpS.set(s,s,s));
@@ -445,7 +445,7 @@ function buildCamper(){
   S.items.forEach(it=>{try{buildItem(it);}catch(e){console.warn('item',it.k,e);}});
   flush();
   /* the camper's own lights really light the room: downlights for ceiling fittings, point lights for lamps */
-  const list=S.items.filter(i=>LIGHTW[i.k]).sort((a,b)=>LIGHTW[b.k]-LIGHTW[a.k]).slice(0,HIGH?12:4);
+  const list=S.items.filter(i=>LIGHTW[i.k]).sort((a,b)=>LIGHTW[b.k]-LIGHTW[a.k]).slice(0,HIGH?6:3);
   let total=0;
   list.forEach(it=>{
     const h=itemH(it),z=itemZ(it,h),wx=it.x/1000,wz2=it.y/1000,I=Math.min(16,3+LIGHTW[it.k]*1.2);let l;
@@ -465,14 +465,14 @@ const hud=document.getElementById('modes');
 function applyMode(){
   sky.visible=!night;if(stars)stars.visible=night;
   scene.background=night?new THREE.Color('#050913'):null;
-  scene.environment=night?null:dayEnv;
+  scene.environment=dayEnv;
   scene.fog.color.set(night?'#070c18':'#c6d6e4');scene.fog.near=night?40:140;scene.fog.far=night?320:700;
   const dir=night?moonDir:sunDir;
   sun.position.set(CX,0,CZ).addScaledVector(dir,60);sun.target.position.set(CX,0,CZ);
   sun.color.set(night?'#9fb3ff':'#fff1d6');sun.intensity=night?0.25:3.2;
   hemi.color.set(night?'#3a4a7a':'#dbe9ff');hemi.groundColor.set(night?'#0b0d10':'#5b6b3a');hemi.intensity=night?0.12:0.35;
   renderer.toneMappingExposure=night?1.15:0.6;
-  allMats.forEach(m=>{m.envMapIntensity=0.85;if(m.userData.glow)m.emissiveIntensity=lightsOn?(night?4:2):0.05;});
+  allMats.forEach(m=>{m.envMapIntensity=night?0.03:0.85;if(m.userData.glow)m.emissiveIntensity=lightsOn?(night?4:2):0.05;});
   roomLights.forEach(l=>{l.intensity=lightsOn?l.userData.I:0;});
   if(fireLight){fireLight.intensity=night?fireLight.userData.I:0;emberMat.emissiveIntensity=night?3:0.2;}
   if(hud)hud.textContent=(night?'Night':'Day')+' · lights '+(lightsOn?'on':'off')+' · quality '+(HIGH?'High':'Light');
@@ -601,4 +601,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
   CX=S.L/2000;CZ=S.W/2000;
   try{buildEnv();}catch(e){console.warn('env',e);}
   buildOutdoors();buildCamper();applyMode();deskView();
+  msg.textContent+=' Preparing graphics…';
+  try{await renderer.compileAsync(scene,camera);}catch(e){console.warn('compile',e);}
+  msg.textContent=msg.textContent.replace(' Preparing graphics…',' Ready: press Enter VR.');
 })();
