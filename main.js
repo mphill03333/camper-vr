@@ -1,7 +1,6 @@
 /* Camper VR viewer: reads a layout from the link (#v1:...), builds it with the planner's own
    item models (models.js), places it in a realistic outdoor scene, and lets a Quest walk or teleport around it. */
 import * as THREE from 'three';
-import {VRButton} from 'three/addons/webxr/VRButton.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {XRControllerModelFactory} from 'three/addons/webxr/XRControllerModelFactory.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -49,7 +48,13 @@ function clean(o){
 }
 
 /* ---------- renderer, scene, camera ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:!SAFE,powerPreference:'high-performance'});
+/* make the GL context VR-ready from the start (no GPU switch when VR starts, which can freeze Chrome on Link) */
+window.addEventListener('error',e=>{msg.textContent='Error: '+e.message;});
+window.addEventListener('unhandledrejection',e=>{msg.textContent='Error: '+(e.reason&&e.reason.message||e.reason);});
+const cvs=document.createElement('canvas');
+const ctxAttr={antialias:!SAFE,xrCompatible:true,powerPreference:'high-performance',alpha:false,depth:true,stencil:false};
+const glc=cvs.getContext('webgl2',ctxAttr);
+const renderer=new THREE.WebGLRenderer({canvas:cvs,context:glc});
 renderer.setPixelRatio(Math.min(HIGH?2:1.25,window.devicePixelRatio));
 renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -61,7 +66,20 @@ renderer.xr.setReferenceSpaceType('local-floor');
 renderer.xr.setFramebufferScaleFactor(1);
 renderer.xr.setFoveation(HIGH?0.5:1);
 document.body.appendChild(renderer.domElement);
-document.body.appendChild(VRButton.createButton(renderer));
+/* own Enter VR button: asks only for what we use (no 'layers' or 'hand-tracking'), like the WebXR test page */
+const vrBtn=document.createElement('button');vrBtn.id='vrBtn';vrBtn.textContent='Checking VR…';vrBtn.disabled=true;document.body.appendChild(vrBtn);
+let curSes=null;
+if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{vrBtn.textContent=ok?'ENTER VR':'VR NOT SUPPORTED';vrBtn.disabled=!ok;}).catch(()=>{vrBtn.textContent='VR NOT SUPPORTED';});
+else vrBtn.textContent='VR NOT SUPPORTED';
+vrBtn.addEventListener('click',async()=>{
+  if(curSes){curSes.end();return;}
+  try{
+    vrBtn.textContent='Starting…';vrBtn.disabled=true;
+    const ses=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
+    curSes=ses;ses.addEventListener('end',()=>{curSes=null;vrBtn.textContent='ENTER VR';vrBtn.disabled=false;});
+    await renderer.xr.setSession(ses);vrBtn.textContent='EXIT VR';vrBtn.disabled=false;
+  }catch(e){vrBtn.textContent='ENTER VR';vrBtn.disabled=false;msg.textContent='VR start failed: '+e.message;}
+});
 const ANISO=renderer.capabilities.getMaxAnisotropy();
 
 const scene=new THREE.Scene();
