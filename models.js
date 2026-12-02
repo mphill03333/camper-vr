@@ -3,7 +3,7 @@ var CAB=1000, CABW=2000, PAD=450, CABH=1300;
 var BEDK={king:1,queen:1,double:1,ksingle:1,overcab:1};
 var DOORK={window:1,doorh:1,doorh6:1,doorb:1,slide9:1,slide12:1,barn:1};
 function isDoor(it){return DOORK[it.k]===1;}
-var HT={window:700,doorh:1980,doorh6:1980,doorb:1750,slide9:1950,slide12:1950,barn:1950,cup6:500,cup9:500,cup12:500,cup15:500,shelf:40,king:300,queen:300,double:300,ksingle:300,overcab:250,shower80:110,shower90:110,toiletc:420,toiletn:480,basin:850,hotw:600,fridge:850,fridge2:850,bench12:900,bench15:900,bench6:900,benchf:900,sink:40,hob:60,table:750,platform:25,led:30,ledstrip:12,ledpanel:15,readl:150,fan12:120,seat:450,chair:450,ward:1800,draw:700,heater:250,ladderi:1900,ladderx:2200,batt:230,elec:300,inv:250,tank200:400,grey100:300,drum200:880,gas9:500,toolbox:300,solar:35,vevor:250,vent:80,awning:220,boards:40,door:8,stand:1700,walk:4};
+var HT={window:700,doorh:1980,doorh6:1980,doorb:1750,slide9:1950,slide12:1950,barn:1950,cup6:500,cup9:500,cup12:500,cup15:500,shelf:40,king:300,queen:300,double:300,ksingle:300,overcab:250,shower80:110,shower90:110,toiletc:420,toiletn:480,basin:850,hotw:600,fridge:850,fridge2:850,bench12:900,bench15:900,bench6:900,benchf:900,sink:40,hob:60,table:750,laptop:230,monitor:450,platform:25,led:30,ledstrip:12,ledpanel:15,readl:150,fan12:120,seat:450,chair:450,ward:1800,draw:700,heater:250,ladderi:1900,ladderx:2200,batt:230,elec:300,inv:250,tank200:400,grey100:300,drum200:880,gas9:500,toolbox:300,solar:35,vevor:250,vent:80,awning:220,boards:40,door:8,stand:1700,walk:4};
 var ZB={hob:900,sink:900};
 var LIGHTW={led:3,ledstrip:8,ledpanel:12,readl:3,fan12:15},CEIL={led:1,ledstrip:1,ledpanel:1,fan12:1};
 /* ---------- 3D helpers ---------- */
@@ -170,6 +170,18 @@ function modelFor(it,B,Cy,Tp){
     box(-hw,hw,-hd,-hd+30,0,h,'#334155');box(-15,15,-hd+30,hd-50,h-40,h-20,'#334155');box(-40,40,hd-70,hd,h-70,h-30,'#fde047');
   }else if(k==='fan12'){
     Cy(0,0,hw*0.2,hd*0.2,0,h,'#94a3b8');box(-hw,hw,-25,25,0,8,'#e5e7eb');box(-25,25,-hd,hd,0,8,'#e5e7eb');
+  }else if(k==='laptop'){
+    /* open laptop: keyboard base, screen standing at the back (front = +y) */
+    box(-hw,hw,-hd,hd,0,16,'#9ca3af');
+    box(-hw+20,hw-20,-hd+30,hd-80,16,18,'#374151');
+    box(-50,50,hd-66,hd-18,16,17,'#6b7280');
+    box(-hw,hw,-hd,-hd+10,16,h,'#9ca3af');
+    box(-hw+12,hw-12,-hd+10,-hd+12,28,h-12,'#1e3a5f');
+  }else if(k==='monitor'){
+    box(-120,120,-hd+20,-hd+170,0,12,'#1f2937');
+    box(-25,25,-hd+30,-hd+60,12,170,'#1f2937');
+    box(-hw,hw,-hd+60,-hd+90,110,h,'#111827');
+    box(-hw+12,hw-12,-hd+90,-hd+92,122,h-12,'#1e3a5f');
   }else if(k==='platform'){
     box(-hw,hw,-hd,hd,0,h,WOOD);n=Math.max(1,Math.round(d/140));
     for(i=1;i<n;i++){var py0=-hd+i*d/n;box(-hw,hw,py0-3,py0+3,h,h+1,WOOD2,{only:'top'});}

@@ -101,7 +101,7 @@ function buildItem(it){
   const Tp=(x0,x1,y0,y1,z0,z1,col)=>boxAt(base,x0,x1,y0,y1,z1,z1+3,col,0.35);
   if(it.shape==='door'||it.k==='walk'){Tp(-it.w/2,it.w/2,-it.d/2,it.d/2,0,3,it.c);return;}
   modelFor(it,B,Cy,Tp);
-  if(zb>60&&it.l==='floor'&&!it.nc&&!BEDK[it.k]&&it.k!=='platform'){
+  if(zb>60&&it.l==='floor'&&!it.nc&&!BEDK[it.k]&&it.k!=='platform'&&it.k!=='laptop'&&it.k!=='monitor'){
     const px=it.w/2-30,py=it.d/2-30,pc=Math.min(it.w,it.d)>400?'#a8845c':'#6b4f2a';
     [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(s=>B(s[0]*px-25,s[0]*px+25,s[1]*py-25,s[1]*py+25,-zb,0,pc));
   }
