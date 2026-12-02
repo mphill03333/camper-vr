@@ -3,7 +3,7 @@ var CAB=1000, CABW=2000, PAD=450, CABH=1300;
 var BEDK={king:1,queen:1,double:1,ksingle:1,overcab:1};
 var DOORK={window:1,doorh:1,doorh6:1,doorb:1,slide9:1,slide12:1,barn:1};
 function isDoor(it){return DOORK[it.k]===1;}
-var HT={window:700,doorh:1980,doorh6:1980,doorb:1750,slide9:1950,slide12:1950,barn:1950,cup6:500,cup9:500,cup12:500,cup15:500,shelf:40,king:300,queen:300,double:300,ksingle:300,overcab:250,shower80:110,shower90:110,toiletc:420,toiletn:480,basin:850,hotw:600,fridge:850,fridge2:850,bench12:900,bench15:900,bench6:900,sink:40,hob:60,table:750,platform:25,led:30,ledstrip:12,ledpanel:15,readl:150,fan12:120,seat:450,chair:450,ward:1800,draw:700,heater:250,ladderi:1900,ladderx:2200,batt:230,elec:300,inv:250,tank200:400,grey100:300,drum200:880,gas9:500,toolbox:300,solar:35,vevor:250,vent:80,awning:220,boards:40,door:8,stand:1700,walk:4};
+var HT={window:700,doorh:1980,doorh6:1980,doorb:1750,slide9:1950,slide12:1950,barn:1950,cup6:500,cup9:500,cup12:500,cup15:500,shelf:40,king:300,queen:300,double:300,ksingle:300,overcab:250,shower80:110,shower90:110,toiletc:420,toiletn:480,basin:850,hotw:600,fridge:850,fridge2:850,bench12:900,bench15:900,bench6:900,benchf:900,sink:40,hob:60,table:750,platform:25,led:30,ledstrip:12,ledpanel:15,readl:150,fan12:120,seat:450,chair:450,ward:1800,draw:700,heater:250,ladderi:1900,ladderx:2200,batt:230,elec:300,inv:250,tank200:400,grey100:300,drum200:880,gas9:500,toolbox:300,solar:35,vevor:250,vent:80,awning:220,boards:40,door:8,stand:1700,walk:4};
 var ZB={hob:900,sink:900};
 var LIGHTW={led:3,ledstrip:8,ledpanel:12,readl:3,fan12:15},CEIL={led:1,ledstrip:1,ledpanel:1,fan12:1};
 /* ---------- 3D helpers ---------- */
@@ -125,6 +125,18 @@ function modelFor(it,B,Cy,Tp){
     box(-hw+25,hw-25,-hd+25,hd-25,0,100,'#4b5563');
     box(-hw,hw,-hd,hd-18,100,h-40,WOOD);
     for(i=0;i<nd;i++){var dx0=-hw+6+i*(w-12)/nd,dx1=-hw+6+(i+1)*(w-12)/nd-6;front(dx0,dx1,110,h-48,'#d9b77c',18);box((dx0+dx1)/2-6,(dx0+dx1)/2+6,hd+18,hd+30,h-130,h-80,'#64748b');}
+    box(-hw-12,hw+12,-hd-12,hd+16,h-40,h,'#e9e4d8');
+  }else if(k==='benchf'){
+    /* bench with a black 12 V fridge built into the right-hand end */
+    var fw=Math.min(560,w*0.5),bw=w-fw,nb=Math.max(1,Math.round(bw/450));
+    box(-hw+25,hw-25,-hd+25,hd-25,0,100,'#4b5563');
+    box(-hw,hw,-hd,hd-18,100,h-40,WOOD);
+    for(i=0;i<nb;i++){var bx0=-hw+6+i*(bw-12)/nb,bx1=-hw+6+(i+1)*(bw-12)/nb-6;front(bx0,bx1,110,h-48,'#d9b77c',18);box((bx0+bx1)/2-6,(bx0+bx1)/2+6,hd+18,hd+30,h-130,h-80,'#64748b');}
+    box(hw-fw+2,hw-6,hd-18,hd+18,104,h-44,'#111827');
+    box(hw-fw+14,hw-18,hd+18,hd+20,h*0.62,h*0.62+4,'#1f2937');
+    box(hw-fw+30,hw-fw+46,hd+18,hd+44,h-360,h-120,'#9ca3af');
+    box(hw-fw+24,hw-24,hd+18,hd+21,116,170,'#374151');
+    box(hw-70,hw-50,hd+18,hd+21,h-110,h-96,'#22c55e');
     box(-hw-12,hw+12,-hd-12,hd+16,h-40,h,'#e9e4d8');
   }else if(k==='sink'){
     box(-hw,hw,-hd,hd,0,h,'#e2e8f0');Cy(-hw+w*0.3,0,w*0.24,hd-35,h,h+3,'#475569');Cy(hw-45,-hd+40,13,13,h,h+190,STEEL);box(hw-130,hw-45,-hd+34,-hd+46,h+170,h+190,STEEL);
