@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Camper VR viewer</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#a9cdea;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+#info{position:absolute;left:12px;top:12px;z-index:2;background:rgba(255,255,255,.92);color:#1d2326;padding:10px 14px;border-radius:12px;max-width:440px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#info h1{font-size:18px;margin:0 0 4px}
+#info p{margin:4px 0;font-size:13px}
+#info b{color:#0f766e}
+#msg{font-weight:600}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="info">
+  <h1>Camper VR viewer</h1>
+  <p id="msg">Loading…</p>
+  <p><b>Quest 2:</b> press <b>Enter VR</b> at the bottom of the page.</p>
+  <p><b>Left stick</b> walk · <b>Right stick</b> turn · <b>A</b> jump inside / outside · <b>B</b> walls and roof on / off</p>
+  <p>On a computer: drag to look around, scroll to zoom.</p>
+</div>
+<script>
+/* globals that the shared planner code (models.js) expects */
+var S={L:4200,W:2100,H:1900,items:[]};
+function vis(){return true;}
+</script>
+<script src="models.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
